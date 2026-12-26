@@ -1,0 +1,110 @@
+# Production RAG Configuration (Day 1 - All settings here, no hardcoding)
+
+# Models
+models:
+  primary: "claude-haiku-5-5"
+  domain_7b: "mistral-7b-financed"  # Fine-tuned for finance
+  reranker: "cross-encoder/mmarco-MiniLMv2-L12-H384"
+
+# Embeddings (Person 1-3)
+embeddings:
+  model: "intfloat/e5-small-v2"
+  dimension: 384
+  quantize: true
+  quantized_dimension: 192
+
+# Retrieval (Team 1)
+retrieval:
+  bm25_top_k: 1000
+  dense_top_k: 100
+  hybrid_top_k: 50
+  reranker_top_k: 10
+
+  # Query expansion (Person 3)
+  hyde_enabled: true
+  expand_queries: true
+
+  # Table extraction (Person 1)
+  extract_tables: true
+  min_table_rows: 2
+  min_table_cols: 2
+
+  # Caching
+  cache_ttl_seconds: 86400
+  min_cache_hits: 50
+  cache_size_gb: 2
+
+# Generation (Team 2)
+generation:
+  max_context_tokens: 3000
+  max_answer_tokens: 500
+  temperature: null  # Claude rejects this, use defaults
+
+  # Numerical reasoning (Person 4)
+  extract_numbers: true
+
+  # Contradiction detection (Person 5)
+  detect_contradictions: true
+
+  # Knowledge graph (Person 4)
+  build_kg: true
+
+  # Routing (Person 6)
+  route_simple_to_7b: true
+  simple_query_threshold: 0.3
+
+# Quality (Team 3)
+quality:
+  # Verification (Person 7)
+  verify_facts: true
+  hallucination_threshold: 0.5
+
+  # Confidence calibration (Person 8)
+  confidence_min: 0.5
+  abstention_rate_target: 0.1
+
+  # Query reformulation (Person 8)
+  reformulate_queries: true
+  intent_classification: true
+
+# Performance (Team 4 - Person 9)
+performance:
+  latency_budget_ms: 500
+  p95_target_ms: 300
+  cache_enabled: true
+  batch_size: 32
+
+# Compliance (Team 4 - Person 10)
+compliance:
+  pii_masking: true
+  pii_patterns:
+    - email
+    - phone
+    - ssn
+  audit_trail: true
+  data_residency: "local"
+  immutable_log: true
+
+# Observability (Team 4 - Person 11)
+observability:
+  langfuse_enabled: true
+  langfuse_public_key: "${LANGFUSE_PUBLIC_KEY}"
+  trace_all_queries: true
+  log_format: "json"
+  metrics_enabled: true
+
+# Corpus (3 companies, 2 years each)
+corpus:
+  documents:
+    - "infosys_fy2024.pdf"
+    - "infosys_fy2025.pdf"
+    - "asian_paints_fy2024.pdf"
+    - "asian_paints_fy2025.pdf"
+    - "titan_fy2024.pdf"
+    - "titan_fy2025.pdf"
+
+  # Document naming convention
+  naming:
+    company_code:  # e.g., "infosys" from filename
+    fiscal_year:   # e.g., "FY2025"
+    money_currency: "INR"
